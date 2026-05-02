@@ -1,6 +1,6 @@
 module github.com/antiqqt/reponavigator
 
-go 1.25.0
+go 1.26.2
 
 require (
 	github.com/firebase/genkit/go v1.7.0

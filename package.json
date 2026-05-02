@@ -1,0 +1,10 @@
+{
+  "name": "reponavigator",
+  "private": true,
+  "scripts": {
+    "genkit:plan": "GENKIT_ENV=dev genkit start -o -- go run ./cmd/reponavigator plan ."
+  },
+  "devDependencies": {
+    "genkit-cli": "^1.33.0"
+  }
+}

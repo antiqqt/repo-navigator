@@ -14,11 +14,14 @@ func Summarize(repoPath string) models.RepoSummary {
 	sum := models.RepoSummary{
 		RootPath: repoPath,
 	}
+
 	gitDir := filepath.Join(repoPath, ".git")
+
 	if st, err := os.Stat(gitDir); err == nil && st.IsDir() {
 		sum.IsGit = true
 		sum.Branch = strings.TrimSpace(gitOutput(repoPath, "rev-parse", "--abbrev-ref", "HEAD"))
 		remRaw := gitOutput(repoPath, "remote", "-v")
+
 		for _, line := range strings.Split(remRaw, "\n") {
 			line = strings.TrimSpace(line)
 			if strings.HasSuffix(line, "(fetch)") {

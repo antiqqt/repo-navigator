@@ -23,22 +23,26 @@ func planCmd() *cobra.Command {
 			if len(args) == 1 {
 				repo = args[0]
 			}
+
 			ctx := context.Background()
 			root, err := cfgpkg.AbsRepoPath(repo)
 			if err != nil {
 				return err
 			}
+
 			summary := analyzer.Summarize(root)
 			h, err := orchestrator.NewHarness(ctx, root, human.NewClipGateway(), mergedResolved(), logger)
 			if err != nil {
 				return err
 			}
+
 			plan, err := h.PlanOnly(ctx, summary)
 			if err != nil {
 				return err
 			}
 			enc := json.NewEncoder(os.Stdout)
 			enc.SetIndent("", "  ")
+
 			return enc.Encode(plan)
 		},
 	}

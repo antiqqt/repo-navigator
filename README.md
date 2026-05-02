@@ -16,13 +16,13 @@ Model IDs use Genkit references with the **`openai/`** provider prefix (for exam
 From the repository root:
 
 ```bash
-go build -o reponavigator ./cmd/reponavigator
+make build
 ```
 
 Install into `GOBIN`:
 
 ```bash
-go install ./cmd/reponavigator
+go install ./cmd/bin/reponavigator
 ```
 
 ## Commands

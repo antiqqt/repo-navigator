@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"os"
 	"strings"
 	"time"
 
@@ -27,10 +28,11 @@ type Runtime struct {
 	review  *core.Flow[ReviewerFlowInput, models.ReviewResult, struct{}]
 }
 
-// NewRuntime constructs Genkit + flows. OpenAI credentials use the compat OpenAI plugin; set OPENAI_API_KEY or populate OpenAI.APIKey.
+// NewRuntime constructs Genkit + flows. OpenAI credentials are taken from OPENAI_API_KEY (trimmed) and passed into the compat OpenAI plugin.
 func NewRuntime(ctx context.Context, model string, reg *tools.Registry) (*Runtime, error) {
+	apiKey := os.Getenv("OPENAI_API_KEY")
 	g := genkit.Init(ctx,
-		genkit.WithPlugins(&genkitOpenAI.OpenAI{}),
+		genkit.WithPlugins(&genkitOpenAI.OpenAI{APIKey: apiKey}),
 		genkit.WithDefaultModel(model),
 	)
 

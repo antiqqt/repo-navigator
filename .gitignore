@@ -17,9 +17,15 @@ profile.out
 *.swo
 *~
 
+# Node (Genkit Developer UI CLI)
+node_modules/
+
 # OS
 .DS_Store
 
 # Env & secrets (local)
 .env
 .env.*
+
+# Local development
+.*
