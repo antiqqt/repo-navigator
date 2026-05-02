@@ -1,0 +1,25 @@
+# Binaries
+/bin/
+/dist/
+*.exe
+*.dll
+*.so
+*.dylib
+
+# Test & coverage
+*.test
+coverage.out
+profile.out
+
+# Go workspace / cache (local)
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+
+# Env & secrets (local)
+.env
+.env.*
