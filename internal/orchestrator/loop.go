@@ -55,12 +55,15 @@ func NewHarness(ctx context.Context, repo string, gw *human.ClipGateway, r confi
 	}
 
 	var sandbox tools.SandboxMode
-	if r.SandboxMode == string(tools.NoopExec) {
+	switch r.SandboxMode {
+	case string(tools.NoopExec):
 		sandbox = tools.NoopExec
-	} else {
+	case string(tools.Docker):
+		sandbox = tools.Docker
+	default:
 		sandbox = tools.Subprocess
 	}
-	if err := reg.Register(tools.NewRunTests(root, sandbox)); err != nil {
+	if err := reg.Register(tools.NewRunTests(root, sandbox, r.SandboxDockerImage)); err != nil {
 		return nil, err
 	}
 
@@ -168,7 +171,7 @@ taskLoop:
 			}
 
 			LogTransition(h.Log, h.RepoAbs, PhaseSandbox)
-			report, sbErr := execbundle.RunGoTests(h.RepoAbs, h.Resolved.SandboxMode)
+			report, sbErr := execbundle.RunGoTests(h.RepoAbs, h.Resolved.SandboxMode, h.Resolved.SandboxDockerImage)
 			if sbErr != nil || report == nil {
 				reason := "sandbox_runner_error"
 				if sbErr != nil {

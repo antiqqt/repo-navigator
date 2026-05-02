@@ -6,8 +6,9 @@ The command-line program is **`reponavigator`** (`go install` / `go build` produ
 
 ## Prerequisites
 
-- **Go** (module targets `go 1.25.0`; adjust in `go.mod` if needed for your toolchain).
+- **Go** (see **`go`** version in **`go.mod`**; adjust locally if needed for your toolchain).
 - For commands that invoke the language model (**`plan`**, **`run`**): an [OpenAI API key](https://platform.openai.com/api-keys). Set **`OPENAI_API_KEY`** in the environment; the [`compat_oai/openai` Genkit plugin](https://pkg.go.dev/github.com/firebase/genkit/go/plugins/compat_oai/openai) reads it when no key is set in application code. Without credentials, **`Init`** fails and planner/coder/reviewer flows will not run.
+- **Docker Desktop** (or any Docker Engine with the **`docker`** CLI on **`PATH`**) **only when** **`sandbox.mode`** is **`docker`**. Images are pulled on first use unless already present locally.
 
 Model IDs use Genkit references with the **`openai/`** provider prefix (for example **`openai/gpt-4o-mini`**), matching the default in **`internal/config`**.
 
@@ -78,6 +79,12 @@ Force a dry stub (no subprocess) via config (see **`sandbox.mode: noop`** below)
 REPONAVIGATOR_SANDBOX_MODE=noop ./reponavigator test .
 ```
 
+Run tests inside a container (**`sandbox.mode: docker`**; same behavior for **`run`**):
+
+```bash
+REPONAVIGATOR_SANDBOX_MODE=docker ./reponavigator test .
+```
+
 ### `apply`
 
 Applies the last approved unified diff staged under **`.reponavigator/approved.patch`** (created after Human Approve during **`run`**). Prefer **`--check`** first.
@@ -104,7 +111,9 @@ export OPENAI_API_KEY=sk-...
 export REPONAVIGATOR_MODEL=openai/gpt-4o
 export REPONAVIGATOR_MAX_ITERATIONS=5
 export REPONAVIGATOR_MAX_RE_ACT_STEPS_PER_ROUND=16
-export REPONAVIGATOR_SANDBOX_MODE=subprocess
+export REPONAVIGATOR_SANDBOX_MODE=subprocess   # subprocess | noop | docker
+# When using docker mode, optional image override (defaults to golang:bookworm):
+# export REPONAVIGATOR_SANDBOX_DOCKER_IMAGE=golang:1.26-bookworm
 export REPONAVIGATOR_HITL_LISTEN=:8099
 export REPONAVIGATOR_HITL_AUTO_APPROVE=false
 ```
@@ -125,6 +134,25 @@ logging:
 ```
 
 CLI flags merge as follows: **`--verbose`** updates logging level; **`--auto-approve`** ORs with **`hitl.auto_approve`** so either config or CLI can enable auto-approve; **`--max-iterations N`** replaces the iteration cap when **`N > 0`**; a nonempty **`--hitl-listen`** overrides **`hitl.listen`**.
+
+### Sandbox modes (**`sandbox.mode`**)
+
+| Mode                       | Behavior                                                                                                                                                                                                                                                                        |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **`subprocess`** (default) | Runs **`go test ./...`** on the host with working directory set to the repo (no container).                                                                                                                                                                                     |
+| **`noop`**                 | Skips **`go test`**; **`SandboxReport`** still returns success unless you tighten that in code.                                                                                                                                                                                 |
+| **`docker`**               | Runs **`docker run`** with the repo bind-mounted read/write at **`/workspace`**, **`go test ./...`** inside the chosen image. On macOS/Linux, **`docker run`** uses **`--user`** with the current host UID/GID so files written in the mount are unlikely to become root-owned. |
+
+For **`docker`**, align **`sandbox.docker.image`** with the Go version implied by **`go.mod`** when possible (for example **`golang:1.26-bookworm`**) so **`go test`** matches your module’s toolchain. The default **`golang:bookworm`** tracks the **`bookworm`** image line from the official Go images; override it whenever you need an exact toolchain or extra OS packages (use a custom **`Dockerfile`** image if required).
+
+Example **`sandbox`** block for Docker (equivalent env: **`REPONAVIGATOR_SANDBOX_MODE`**, **`REPONAVIGATOR_SANDBOX_DOCKER_IMAGE`**):
+
+```yaml
+sandbox:
+  mode: docker
+  docker:
+    image: golang:bookworm
+```
 
 ## Optional HTTP endpoint (HITL)
 
@@ -162,7 +190,3 @@ Working directory under an analyzed repo root:
 - **`internal/human`** — CLI-driven prompts; optional **`HTTPDecisions`** channel for **`api`** server.
 
 This repository is intentionally a minimal scaffold: tighten prompts, add persistence, widen providers, or harden sandboxing before production use.
-
-## License
-
-Specify your license here if you publish the project.

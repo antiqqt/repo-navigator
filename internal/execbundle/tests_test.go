@@ -6,7 +6,7 @@ import (
 )
 
 func TestRunGoTests_noop(t *testing.T) {
-	rep, err := RunGoTests(t.TempDir(), "noop")
+	rep, err := RunGoTests(t.TempDir(), "noop", "")
 	if err != nil {
 		t.Fatal(err)
 	}

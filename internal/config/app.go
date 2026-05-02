@@ -29,8 +29,9 @@ func NewLoader() *Loader {
 	v.SetDefault("model", "openai/gpt-4o-mini")
 	v.SetDefault("max_iterations", 5)
 	v.SetDefault("max_re_act_steps_per_round", 12)
-	v.SetDefault("sandbox.mode", "subprocess") // subprocess | noop (stub)
-	v.SetDefault("hitl.listen", "")            // ":8099" enables optional HTTP hints
+	v.SetDefault("sandbox.mode", "subprocess") // subprocess | noop | docker
+	v.SetDefault("sandbox.docker.image", "golang:bookworm")
+	v.SetDefault("hitl.listen", "") // ":8099" enables optional HTTP hints
 	v.SetDefault("hitl.auto_approve", false)
 	v.SetDefault("logging.verbose", false)
 
@@ -59,6 +60,7 @@ type Resolved struct {
 	MaxIterations         int
 	MaxReActStepsPerRound int
 	SandboxMode           string
+	SandboxDockerImage    string // used when SandboxMode == "docker"
 	HITListenAddr         string
 	VerboseLogging        bool
 	AutoApprove           bool // set from CLI flags, not yaml by default
@@ -71,6 +73,7 @@ func (r *Loader) Resolved() Resolved {
 		MaxIterations:         v.GetInt("max_iterations"),
 		MaxReActStepsPerRound: v.GetInt("max_re_act_steps_per_round"),
 		SandboxMode:           v.GetString("sandbox.mode"),
+		SandboxDockerImage:    v.GetString("sandbox.docker.image"),
 		HITListenAddr:         v.GetString("hitl.listen"),
 		VerboseLogging:        v.GetBool("logging.verbose"),
 		AutoApprove:           v.GetBool("hitl.auto_approve"),

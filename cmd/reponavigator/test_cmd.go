@@ -25,7 +25,7 @@ func testCmd() *cobra.Command {
 				return err
 			}
 			r := mergedResolved()
-			rep, err := execbundle.RunGoTests(root, r.SandboxMode)
+			rep, err := execbundle.RunGoTests(root, r.SandboxMode, r.SandboxDockerImage)
 			if err != nil {
 				return err
 			}

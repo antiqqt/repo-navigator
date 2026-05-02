@@ -50,6 +50,9 @@ func TestLoaderResolved_defaults(t *testing.T) {
 	if r.SandboxMode != "subprocess" {
 		t.Fatalf("sandbox: %s", r.SandboxMode)
 	}
+	if r.SandboxDockerImage != "golang:bookworm" {
+		t.Fatalf("sandbox.docker.image: %s", r.SandboxDockerImage)
+	}
 	if r.AutoApprove || r.VerboseLogging {
 		t.Fatal("defaults should be false")
 	}
